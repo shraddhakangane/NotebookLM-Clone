@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  overflow: hidden;
+  color: white;
+  font-family: Inter, sans-serif;
+  background:
+    radial-gradient(
+      circle at top,
+      rgba(139, 92, 246, 0.12),
+      transparent 35%
+    ),
+    linear-gradient(
+      135deg,
+      #050816,
+      #09090b,
+      #111827
+    );
+}
+
+/* Scrollbar */
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #09090b;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(168, 85, 247, 0.5);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(168, 85, 247, 0.8);
+}
+
+/* Selection */
+
+::selection {
+  color: white;
+  background: rgba(168, 85, 247, 0.4);
+}
+
+/* Animations */
+
+* {
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease;
+}
+
+@keyframes floatAnimation {
+  0% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-6px);
+  }
+
+  100% {
+    transform: translateY(0px);
+  }
+}
+
+.glow {
+  box-shadow: 0 0 30px rgba(168, 85, 247, 0.25);
+}
+
+.floating {
+  animation: floatAnimation 3s ease-in-out infinite;
+}
+
+/* Markdown */
+
+.prose {
+  color: #e5e7eb;
+}
+
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4 {
+  color: white;
+}
+
+.prose p {
+  line-height: 1.8;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.5rem;
+}
+
+.prose li {
+  margin-top: 0.5rem;
+}
+
+.prose pre {
+  overflow-x: auto;
+  border: 1px solid #27272a;
+  border-radius: 16px;
+  background: #09090b;
+  padding: 1rem;
+}
+
+.prose code {
+  border-radius: 6px;
+  background: #1f2937;
+  padding: 0.2rem 0.4rem;
+}
+
+.prose blockquote {
+  border-left: 4px solid #8b5cf6;
+  margin-left: 0;
+  padding-left: 1rem;
+  color: #d4d4d8;
+}
