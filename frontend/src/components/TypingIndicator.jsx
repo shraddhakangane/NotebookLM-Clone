@@ -1,28 +1,25 @@
 function TypingIndicator() {
   return (
     <div className="flex justify-start">
-      <div className="rounded-3xl border border-purple-500/10 bg-[#111827] px-6 py-5">
+      <div className="rounded-2xl border border-purple-500/10 bg-[#111827] px-5 py-4">
 
-        <div className="flex items-center gap-3">
+        <div className="flex gap-2">
 
-          <div
-            className="h-3 w-3 animate-bounce rounded-full bg-purple-400"
-            style={{ animationDelay: "0s" }}
+          <span className="h-2.5 w-2.5 animate-bounce rounded-full bg-purple-400" />
+
+          <span
+            className="h-2.5 w-2.5 animate-bounce rounded-full bg-purple-400"
+            style={{
+              animationDelay: "0.15s",
+            }}
           />
 
-          <div
-            className="h-3 w-3 animate-bounce rounded-full bg-purple-400"
-            style={{ animationDelay: "0.15s" }}
+          <span
+            className="h-2.5 w-2.5 animate-bounce rounded-full bg-purple-400"
+            style={{
+              animationDelay: "0.3s",
+            }}
           />
-
-          <div
-            className="h-3 w-3 animate-bounce rounded-full bg-purple-400"
-            style={{ animationDelay: "0.3s" }}
-          />
-
-          <span className="ml-2 text-sm text-gray-400">
-            ECLIPSE is thinking...
-          </span>
 
         </div>
 

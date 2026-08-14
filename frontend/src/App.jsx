@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Sidebar from "./components/Sidebar";
 import ChatArea from "./components/ChatArea";
 import PDFViewer from "./components/PDFViewer";
+import Workspace from "./components/Workspace";
 
 import {
   uploadPDFs,
@@ -10,7 +11,6 @@ import {
   deleteDocument,
   getDocuments,
 } from "./services/api";
-import Workspace from "./components/Workspace";
 
 function App() {
   const [documents, setDocuments] = useState([]);
@@ -19,8 +19,10 @@ function App() {
   const [question, setQuestion] = useState("");
   const [messages, setMessages] = useState([]);
   const [chatHistory, setChatHistory] = useState({});
+
   const [loading, setLoading] = useState(false);
 
+  // Load documents + saved chat history
   useEffect(() => {
     loadDocuments();
 
@@ -29,10 +31,18 @@ function App() {
     );
 
     if (savedHistory) {
-      setChatHistory(JSON.parse(savedHistory));
+      try {
+        setChatHistory(JSON.parse(savedHistory));
+      } catch (error) {
+        console.error(
+          "Failed to load chat history:",
+          error
+        );
+      }
     }
   }, []);
 
+  // Save chat history
   useEffect(() => {
     localStorage.setItem(
       "eclipse-chat-history",
@@ -40,47 +50,62 @@ function App() {
     );
   }, [chatHistory]);
 
+  // Load documents from backend
   const loadDocuments = async () => {
     try {
       const data = await getDocuments();
 
       const loadedDocuments = data.map((doc) => ({
-  name: doc,
-  size: 0,
-  time: "",
-  url: `http://localhost:8000/viewer/${doc}`,
-}));
+        name: doc,
+        size: 0,
+        time: "",
+        url: `http://localhost:8000/viewer/${encodeURIComponent(
+          doc
+        )}`,
+      }));
 
       setDocuments(loadedDocuments);
     } catch (error) {
-      console.error(error);
+      console.error(
+        "Failed to load documents:",
+        error
+      );
     }
   };
 
+  // Upload PDFs
   const handleUpload = async (event) => {
-    const files = Array.from(event.target.files);
+    const files = Array.from(event.target.files || []);
 
-    if (files.length === 0) return;
+    if (files.length === 0) {
+      return;
+    }
 
     try {
       await uploadPDFs(files);
 
-      const uploaded = files.map((file) => ({
-        name: file.name,
-        size: file.size,
-        time: new Date().toLocaleTimeString(),
-        url: URL.createObjectURL(file),
-      }));
-
-      setDocuments((prev) => [...prev, ...uploaded]);
+      // Reload from backend so the frontend and backend
+      // always contain the same document list.
+      await loadDocuments();
     } catch (error) {
-      console.error(error);
-      alert("Upload failed.");
+      console.error("Upload failed:", error);
+
+      alert(
+        "Upload failed. Please check that the backend is running."
+      );
     }
+
+    // Allow selecting the same file again
+    event.target.value = "";
   };
 
+  // Delete document
   const removeDocument = async (index) => {
     const doc = documents[index];
+
+    if (!doc) {
+      return;
+    }
 
     try {
       await deleteDocument(doc.name);
@@ -93,29 +118,46 @@ function App() {
         setSelectedDocument(null);
         setMessages([]);
       }
+
+      // Remove saved chat history for deleted document
+      setChatHistory((prev) => {
+        const updated = { ...prev };
+        delete updated[doc.name];
+        return updated;
+      });
     } catch (error) {
-      console.error(error);
-      alert("Failed to delete the document.");
+      console.error(
+        "Failed to delete document:",
+        error
+      );
+
+      alert(
+        "Failed to delete the document."
+      );
     }
   };
 
+  // Select document
   const selectDocument = (doc) => {
-    console.log("Selected document:", doc);
-
     setSelectedDocument(doc);
 
-    setMessages(chatHistory[doc.name] || []);
-};
+    setMessages(
+      chatHistory[doc.name] || []
+    );
+  };
 
+  // Ask AI
   const askQuestion = async () => {
-    if (!question.trim()) return;
-
-    if (!selectedDocument) {
-      alert("Please select a document.");
+    if (!question.trim()) {
       return;
     }
 
-    const userQuestion = question;
+    if (!selectedDocument) {
+      alert("Please select a document first.");
+      return;
+    }
+
+    const userQuestion = question.trim();
 
     setQuestion("");
     setLoading(true);
@@ -125,7 +167,11 @@ function App() {
       text: userQuestion,
     };
 
-    setMessages((prev) => [...prev, userMessage]);
+    // Show user message immediately
+    setMessages((prev) => [
+      ...prev,
+      userMessage,
+    ]);
 
     setChatHistory((prev) => ({
       ...prev,
@@ -143,8 +189,10 @@ function App() {
 
       const assistantMessage = {
         role: "assistant",
-        text: data.answer,
-        sources: data.sources || [],
+        text:
+          data?.answer ||
+          "I couldn't generate an answer.",
+        sources: data?.sources || [],
       };
 
       setMessages((prev) => [
@@ -160,48 +208,80 @@ function App() {
         ],
       }));
     } catch (error) {
-      console.error(error);
+      console.error(
+        "AI request failed:",
+        error
+      );
 
       const errorMessage = {
         role: "assistant",
-        text: "Something went wrong while contacting the AI.",
+        text:
+          "Something went wrong while contacting the AI. Please try again.",
       };
 
       setMessages((prev) => [
         ...prev,
         errorMessage,
       ]);
+
+      setChatHistory((prev) => ({
+        ...prev,
+        [selectedDocument.name]: [
+          ...(prev[selectedDocument.name] || []),
+          errorMessage,
+        ],
+      }));
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex bg-[#0f1117] text-white">
-      <Sidebar
-  handleUpload={handleUpload}
-  documents={documents}
-  removeDocument={removeDocument}
-  setSelectedDocument={selectDocument}
-  selectedDocument={selectedDocument}
-/>
+    <main className="h-screen w-screen overflow-hidden bg-[#0B0B0E] text-white">
+      <div className="flex h-full min-h-0 w-full overflow-hidden">
 
-      <div className="flex flex-1 overflow-hidden">
-    <PDFViewer selectedDocument={selectedDocument} />
+        {/* LEFT — Documents */}
+        <div className="h-full min-h-0 w-[350px] flex-shrink-0 overflow-y-auto">
+          <Sidebar
+            handleUpload={handleUpload}
+            documents={documents}
+            removeDocument={removeDocument}
+            setSelectedDocument={selectDocument}
+            selectedDocument={selectedDocument}
+          />
+        </div>
 
-    <ChatArea
-        messages={messages}
-        question={question}
-        setQuestion={setQuestion}
-        askQuestion={askQuestion}
-        loading={loading}
-    />
+        {/* CENTER APPLICATION AREA */}
+        <div className="flex h-full min-h-0 min-w-0 flex-1 overflow-hidden">
 
-    <Workspace
-        selectedDocument={selectedDocument}
-    />
-</div>
-    </div>
+          {/* PDF VIEWER */}
+          <div className="h-full min-h-0 w-[30%] min-w-[360px] flex-shrink-0 overflow-hidden">
+            <PDFViewer
+              selectedDocument={selectedDocument}
+            />
+          </div>
+
+          {/* CHAT */}
+          <div className="h-full min-h-0 min-w-0 flex-1 overflow-hidden">
+            <ChatArea
+              messages={messages}
+              question={question}
+              setQuestion={setQuestion}
+              askQuestion={askQuestion}
+              loading={loading}
+            />
+          </div>
+
+          {/* WORKSPACE */}
+          <div className="h-full min-h-0 w-[330px] flex-shrink-0 overflow-y-auto border-l border-purple-500/10">
+            <Workspace
+              selectedDocument={selectedDocument}
+            />
+          </div>
+
+        </div>
+      </div>
+    </main>
   );
 }
 

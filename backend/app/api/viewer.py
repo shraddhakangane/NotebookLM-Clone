@@ -5,21 +5,32 @@ from fastapi.responses import FileResponse
 
 router = APIRouter()
 
-UPLOAD_DIR = Path("uploaded_pdfs")
+# Always locate the backend folder correctly
+BACKEND_DIR = Path(__file__).resolve().parents[2]
+UPLOAD_DIR = BACKEND_DIR / "uploads"
 
 
 @router.get("/{filename}")
 def get_pdf(filename: str):
     file_path = UPLOAD_DIR / filename
 
+    print("=" * 60)
+    print("PDF VIEWER REQUEST")
+    print("Filename:", filename)
+    print("Looking at:", file_path)
+    print("Exists:", file_path.exists())
+    print("=" * 60)
+
     if not file_path.exists():
         raise HTTPException(
             status_code=404,
-            detail="File not found",
+            detail=f"PDF not found: {filename}",
         )
 
     return FileResponse(
-        path=file_path,
+        path=str(file_path),
         media_type="application/pdf",
-        filename=filename,
+        headers={
+            "Content-Disposition": f'inline; filename="{filename}"'
+        },
     )

@@ -74,3 +74,5 @@ ANSWER
         print(str(e))
         print("=" * 60 + "\n")
         raise
+    def generate_answer(context: str, question: str):
+       return ask_gemini(context, question)

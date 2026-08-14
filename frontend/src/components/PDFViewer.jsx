@@ -1,50 +1,57 @@
-import { useState } from "react";
-import { Document, Page, pdfjs } from "react-pdf";
 import {
-  ChevronLeft,
-  ChevronRight,
   Eye,
   FileText,
+  ExternalLink,
+  RotateCw,
 } from "lucide-react";
 
-import "react-pdf/dist/Page/AnnotationLayer.css";
-import "react-pdf/dist/Page/TextLayer.css";
-
-pdfjs.GlobalWorkerOptions.workerSrc = new URL(
-  "pdfjs-dist/build/pdf.worker.min.mjs",
-  import.meta.url
-).toString();
-
 function PDFViewer({ selectedDocument }) {
-  const [numPages, setNumPages] = useState(null);
-  const [pageNumber, setPageNumber] = useState(1);
+  const pdfUrl = selectedDocument?.url
+    ? selectedDocument.url
+    : null;
 
-  const onDocumentLoadSuccess = ({ numPages }) => {
-    setNumPages(numPages);
-    setPageNumber(1);
+  const openPDF = () => {
+    if (pdfUrl) {
+      window.open(pdfUrl, "_blank", "noopener,noreferrer");
+    }
   };
 
   return (
-    <section className="hidden w-[30%] border-r border-purple-500/10 bg-[#0B0B0E] xl:flex xl:flex-col">
-      <div className="border-b border-purple-500/10 bg-[#111827] px-6 py-5">
-        <div className="flex items-center gap-3">
-          <Eye className="text-purple-400" size={20} />
+    <section className="hidden w-[30%] min-w-[360px] border-r border-purple-500/10 bg-[#0B0B0E] xl:flex xl:flex-col">
+      
+      {/* Header */}
+      <div className="flex-shrink-0 border-b border-purple-500/10 bg-[#111827] px-6 py-5">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <Eye className="text-purple-400" size={20} />
 
-          <div>
-            <h2 className="font-semibold text-white">
-              Document Viewer
-            </h2>
+            <div>
+              <h2 className="font-semibold text-white">
+                Document Viewer
+              </h2>
 
-            <p className="text-sm text-gray-400">
-              Preview the selected file
-            </p>
+              <p className="text-sm text-gray-400">
+                Preview the selected file
+              </p>
+            </div>
           </div>
+
+          {selectedDocument && (
+            <button
+              onClick={openPDF}
+              title="Open PDF in new tab"
+              className="rounded-xl bg-purple-500/10 p-2 text-purple-400 transition hover:bg-purple-500/20"
+            >
+              <ExternalLink size={18} />
+            </button>
+          )}
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col overflow-hidden p-6">
+      {/* Viewer */}
+      <div className="min-h-0 flex-1 overflow-hidden p-4">
         {!selectedDocument ? (
-          <div className="flex flex-1 flex-col items-center justify-center text-center">
+          <div className="flex h-full flex-col items-center justify-center text-center">
             <div className="rounded-full bg-purple-500/10 p-8">
               <FileText
                 size={42}
@@ -61,58 +68,67 @@ function PDFViewer({ selectedDocument }) {
             </p>
           </div>
         ) : (
-          <>
-            <div className="mb-5 rounded-3xl border border-purple-500/20 bg-[#111827] p-5">
+          <div className="flex h-full min-h-0 flex-col">
+            
+            {/* File information */}
+            <div className="mb-4 flex-shrink-0 rounded-2xl border border-purple-500/20 bg-[#111827] p-4">
               <h3 className="truncate font-semibold text-white">
                 {selectedDocument.name}
               </h3>
 
-              <p className="mt-2 text-sm text-gray-400">
-                Page {pageNumber}
-                {numPages ? ` of ${numPages}` : ""}
+              <p className="mt-1 text-xs text-gray-400">
+                PDF Document
               </p>
             </div>
 
-            <div className="flex-1 overflow-y-auto rounded-3xl border border-purple-500/10 bg-[#111827] p-3">
-              {selectedDocument.url ? (
-                <Document
-                  file={selectedDocument.url}
-                  onLoadSuccess={onDocumentLoadSuccess}
-                >
-                  <Page
-                    pageNumber={pageNumber}
-                    width={350}
-                  />
-                </Document>
+            {/* Native browser PDF viewer */}
+            <div className="min-h-0 flex-1 overflow-hidden rounded-2xl border border-purple-500/20 bg-[#1a1a1d]">
+              {pdfUrl ? (
+                <iframe
+                  key={pdfUrl}
+                  src={pdfUrl}
+                  title={selectedDocument.name}
+                  className="h-full w-full border-0"
+                />
               ) : (
                 <div className="flex h-full items-center justify-center text-center text-gray-400">
-                  Preview unavailable.
+                  <div>
+                    <FileText
+                      size={48}
+                      className="mx-auto mb-4 text-purple-400"
+                    />
+
+                    <p>PDF preview unavailable.</p>
+                  </div>
                 </div>
               )}
             </div>
 
-            <div className="mt-5 flex items-center justify-center gap-4">
-              <button
-                disabled={pageNumber <= 1}
-                onClick={() =>
-                  setPageNumber(pageNumber - 1)
-                }
-                className="rounded-xl bg-[#111827] p-3"
-              >
-                <ChevronLeft size={20} />
-              </button>
+            {/* Bottom controls */}
+            <div className="mt-3 flex flex-shrink-0 items-center justify-between">
+              <p className="text-xs text-gray-500">
+                Use the browser PDF controls to zoom and navigate pages.
+              </p>
 
               <button
-                disabled={pageNumber >= numPages}
-                onClick={() =>
-                  setPageNumber(pageNumber + 1)
-                }
-                className="rounded-xl bg-[#111827] p-3"
+                onClick={() => {
+                  const iframe = document.querySelector(
+                    `iframe[title="${CSS.escape(
+                      selectedDocument.name
+                    )}"]`
+                  );
+
+                  if (iframe) {
+                    iframe.src = iframe.src;
+                  }
+                }}
+                className="flex items-center gap-2 rounded-xl bg-[#111827] px-3 py-2 text-sm text-gray-300 transition hover:bg-purple-500/10 hover:text-purple-400"
               >
-                <ChevronRight size={20} />
+                <RotateCw size={15} />
+                Reload
               </button>
             </div>
-          </>
+          </div>
         )}
       </div>
     </section>

@@ -1,5 +1,9 @@
 import { useDropzone } from "react-dropzone";
-import { Sparkles, Upload, FileText } from "lucide-react";
+import {
+  Sparkles,
+  Upload,
+  FileText,
+} from "lucide-react";
 
 import DocumentList from "./DocumentList";
 
@@ -11,7 +15,9 @@ function Sidebar({
   selectedDocument,
 }) {
   const onDrop = (acceptedFiles) => {
-    if (acceptedFiles.length === 0) return;
+    if (!acceptedFiles || acceptedFiles.length === 0) {
+      return;
+    }
 
     handleUpload({
       target: {
@@ -35,11 +41,17 @@ function Sidebar({
   });
 
   return (
-    <aside className="w-80 min-h-screen bg-[#09090B] border-r border-purple-500/20 p-6">
-      <div className="mb-10">
+    <aside className="flex h-full w-80 shrink-0 flex-col overflow-y-auto border-r border-purple-500/20 bg-[#09090B] p-6">
+
+      {/* Logo */}
+      <div className="mb-10 shrink-0">
         <div className="flex items-center gap-3">
+
           <div className="rounded-xl bg-purple-500/20 p-2">
-            <Sparkles className="text-purple-400" size={24} />
+            <Sparkles
+              className="text-purple-400"
+              size={26}
+            />
           </div>
 
           <div>
@@ -51,24 +63,29 @@ function Sidebar({
               Research. Reason. Remember.
             </p>
           </div>
+
         </div>
       </div>
 
+      {/* Upload Area */}
       <div
         {...getRootProps()}
-        className={`rounded-3xl border p-6 transition-all duration-300 ${
+        className={`shrink-0 rounded-3xl border p-6 transition-all duration-300 ${
           isDragActive
-            ? "border-purple-500 bg-purple-500/10"
-            : "border-gray-800 bg-[#111827]"
+            ? "border-purple-500 bg-purple-500/10 shadow-[0_0_30px_rgba(168,85,247,0.2)]"
+            : "border-gray-800 bg-[#111827] hover:border-purple-500/50"
         }`}
       >
+
         <input {...getInputProps()} />
 
         <button
+          type="button"
           onClick={open}
-          className="flex w-full items-center justify-center gap-3 rounded-2xl bg-purple-600 px-5 py-4 font-semibold transition hover:bg-purple-500"
+          className="flex w-full items-center justify-center gap-3 rounded-2xl bg-purple-600 px-5 py-4 font-semibold text-white transition-all duration-300 hover:bg-purple-500 hover:shadow-[0_0_25px_rgba(168,85,247,0.4)]"
         >
           <Upload size={20} />
+
           Upload PDFs
         </button>
 
@@ -77,18 +94,29 @@ function Sidebar({
             ? "Drop your documents here"
             : "Drag and drop your PDFs"}
         </p>
+
       </div>
 
-      <div className="mt-10">
-        <div className="mb-5 flex items-center gap-3">
-          <FileText
-            className="text-purple-400"
-            size={18}
-          />
+      {/* Documents */}
+      <div className="mt-10 min-h-0">
 
-          <h2 className="font-semibold text-gray-300">
-            DOCUMENTS
-          </h2>
+        <div className="mb-5 flex items-center justify-between">
+
+          <div className="flex items-center gap-3">
+            <FileText
+              className="text-purple-400"
+              size={20}
+            />
+
+            <h2 className="font-semibold text-gray-300">
+              DOCUMENTS
+            </h2>
+          </div>
+
+          <span className="rounded-full bg-purple-500/10 px-3 py-1 text-xs text-purple-300">
+            {documents.length}
+          </span>
+
         </div>
 
         <DocumentList
@@ -97,7 +125,9 @@ function Sidebar({
           setSelectedDocument={setSelectedDocument}
           selectedDocument={selectedDocument}
         />
+
       </div>
+
     </aside>
   );
 }

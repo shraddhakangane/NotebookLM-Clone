@@ -8,22 +8,25 @@ function MessageBubble({ message }) {
   return (
     <div
       className={`flex ${
-        isUser ? "justify-end" : "justify-start"
+        isUser
+          ? "justify-end"
+          : "justify-start"
       }`}
     >
       <div
-        className={`max-w-3xl rounded-3xl p-6 transition-all duration-300 ${
+        className={`max-w-[85%] rounded-2xl p-4 shadow-lg ${
           isUser
-            ? "border border-purple-500/30 bg-purple-600 text-white shadow-[0_0_30px_rgba(168,85,247,0.25)]"
-            : "border border-gray-800 bg-[#111827] text-gray-100"
+            ? "bg-purple-600 text-white"
+            : "border border-purple-500/10 bg-[#111827] text-white"
         }`}
       >
+
         {isUser ? (
-          <p className="whitespace-pre-wrap leading-7">
+          <p className="whitespace-pre-wrap text-sm leading-6">
             {message.text}
           </p>
         ) : (
-          <div className="prose prose-invert max-w-none">
+          <div className="prose prose-invert max-w-none text-sm">
             <ReactMarkdown
               remarkPlugins={[remarkGfm]}
               rehypePlugins={[rehypeHighlight]}
@@ -34,25 +37,35 @@ function MessageBubble({ message }) {
         )}
 
         {!isUser &&
-          message.sources &&
-          message.sources.length > 0 && (
-            <div className="mt-6 border-t border-gray-700 pt-5">
-              <p className="mb-4 text-sm font-semibold text-purple-300">
+          message.sources?.length > 0 && (
+            <div className="mt-4 border-t border-gray-700 pt-3">
+
+              <p className="mb-2 text-xs font-semibold text-purple-300">
                 Sources
               </p>
 
-              <div className="space-y-3">
-                {message.sources.map((source, index) => (
-                  <div
-                    key={index}
-                    className="rounded-2xl border border-gray-700 bg-[#1a1d25] px-4 py-3 text-sm text-gray-300"
-                  >
-                    📄 {source.source} — Chunk {source.chunk}
-                  </div>
-                ))}
+              <div className="space-y-2">
+                {message.sources.map(
+                  (source, index) => (
+                    <div
+                      key={index}
+                      className="rounded-xl bg-[#09090B] px-3 py-2 text-xs text-gray-400"
+                    >
+                      📄{" "}
+                      {source.source ||
+                        source.filename ||
+                        "Document"}{" "}
+                      {source.chunk
+                        ? `— Chunk ${source.chunk}`
+                        : ""}
+                    </div>
+                  )
+                )}
               </div>
+
             </div>
           )}
+
       </div>
     </div>
   );

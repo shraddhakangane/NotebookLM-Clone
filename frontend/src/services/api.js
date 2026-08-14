@@ -2,9 +2,13 @@ import axios from "axios";
 
 const api = axios.create({
   baseURL: "http://127.0.0.1:8000",
+  timeout: 120000,
 });
 
+// --------------------------------------------------
 // Upload PDFs
+// --------------------------------------------------
+
 export const uploadPDFs = async (files) => {
   const formData = new FormData();
 
@@ -12,33 +16,63 @@ export const uploadPDFs = async (files) => {
     formData.append("files", file);
   });
 
-  const response = await api.post("/upload/", formData, {
-    headers: {
-      "Content-Type": "multipart/form-data",
-    },
-  });
+  const response = await api.post(
+    "/upload/",
+    formData
+  );
 
   return response.data;
 };
 
+// --------------------------------------------------
 // Ask AI
-export const askAI = async (question, filename) => {
-  const response = await api.post("/chat/", {
-    question,
-    filename,
-  });
+// --------------------------------------------------
+
+export const askAI = async (
+  question,
+  filename
+) => {
+  const response = await api.post(
+    "/chat/",
+    {
+      question,
+      filename,
+    }
+  );
 
   return response.data;
 };
 
-export const deleteDocument = async (filename) => {
-  const response = await api.delete(`/documents/${filename}`);
+// --------------------------------------------------
+// Delete document
+// --------------------------------------------------
+
+export const deleteDocument = async (
+  filename
+) => {
+  const response = await api.delete(
+    `/documents/${encodeURIComponent(filename)}`
+  );
+
   return response.data;
 };
+
+// --------------------------------------------------
+// Get documents
+// --------------------------------------------------
+
 export const getDocuments = async () => {
-  const response = await api.get("/documents/");
+  const response = await api.get(
+    "/documents/"
+  );
+
   return response.data;
 };
+
+// --------------------------------------------------
+// Generate summary
+// --------------------------------------------------
+
 export const generateSummary = async (
   filename
 ) => {
@@ -51,4 +85,5 @@ export const generateSummary = async (
 
   return response.data;
 };
+
 export default api;

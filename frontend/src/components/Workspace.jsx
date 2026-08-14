@@ -1,49 +1,25 @@
-import { useState } from "react";
 import {
   BookOpen,
   Pencil,
   Sparkles,
+  FileText,
 } from "lucide-react";
 
-import { generateSummary } from "../services/api";
-
-function Workspace({ selectedDocument }) {
-  const [summary, setSummary] = useState("");
-  const [notes, setNotes] = useState("");
-  const [loading, setLoading] = useState(false);
-
-  const handleSummary = async () => {
-    if (!selectedDocument) {
-      alert("Please select a document.");
-      return;
-    }
-
-    try {
-      setLoading(true);
-
-      const data = await generateSummary(
-        selectedDocument.name
-      );
-
-      setSummary(data.summary);
-    } catch (error) {
-      console.error(error);
-
-      setSummary(
-        "Unable to generate a summary."
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
-
+function Workspace({
+  selectedDocument,
+  summary,
+  summaryLoading,
+  generateSummary,
+}) {
   return (
-    <aside className="w-[22%] border-l border-purple-500/10 bg-[#0B0B0E] flex flex-col">
+    <aside className="flex h-full w-[24%] min-w-[300px] flex-col overflow-y-auto border-l border-purple-500/10 bg-[#0B0B0E]">
+      {/* Header */}
+
       <div className="border-b border-purple-500/10 bg-[#111827] p-6">
         <div className="flex items-center gap-3">
           <BookOpen
             className="text-purple-400"
-            size={20}
+            size={22}
           />
 
           <div>
@@ -58,12 +34,14 @@ function Workspace({ selectedDocument }) {
         </div>
       </div>
 
-      <div className="space-y-6 overflow-y-auto p-6">
+      <div className="space-y-6 p-6">
+        {/* AI SUMMARY */}
+
         <div className="rounded-3xl border border-purple-500/10 bg-[#111827] p-5">
           <div className="mb-4 flex items-center gap-3">
             <Sparkles
               className="text-purple-400"
-              size={18}
+              size={19}
             />
 
             <h3 className="font-semibold text-white">
@@ -72,26 +50,51 @@ function Workspace({ selectedDocument }) {
           </div>
 
           <button
-            onClick={handleSummary}
-            disabled={loading}
-            className="mb-4 w-full rounded-2xl bg-purple-600 px-4 py-3 font-medium text-white transition hover:bg-purple-500"
+            onClick={generateSummary}
+            disabled={
+              !selectedDocument ||
+              summaryLoading
+            }
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-purple-600 px-4 py-3 font-semibold text-white transition hover:bg-purple-500 disabled:cursor-not-allowed disabled:bg-gray-700 disabled:text-gray-400"
           >
-            {loading
+            <Sparkles size={17} />
+
+            {summaryLoading
               ? "Generating..."
               : "Generate Summary"}
           </button>
 
-          <div className="max-h-72 overflow-y-auto rounded-2xl bg-[#09090B] p-4 text-sm text-gray-300">
-            {summary ||
-              "No summary has been generated yet."}
+          <div className="mt-4 max-h-[420px] overflow-y-auto rounded-2xl bg-[#09090B] p-4">
+            {!selectedDocument ? (
+              <p className="text-sm text-gray-500">
+                Select a document to generate
+                an AI summary.
+              </p>
+            ) : summaryLoading ? (
+              <p className="text-sm text-purple-300">
+                Reading your document and
+                generating a summary...
+              </p>
+            ) : summary ? (
+              <div className="whitespace-pre-wrap text-sm leading-7 text-gray-300">
+                {summary}
+              </div>
+            ) : (
+              <p className="text-sm text-gray-500">
+                No summary has been generated
+                yet.
+              </p>
+            )}
           </div>
         </div>
+
+        {/* NOTES */}
 
         <div className="rounded-3xl border border-purple-500/10 bg-[#111827] p-5">
           <div className="mb-4 flex items-center gap-3">
             <Pencil
               className="text-purple-400"
-              size={18}
+              size={19}
             />
 
             <h3 className="font-semibold text-white">
@@ -100,25 +103,41 @@ function Workspace({ selectedDocument }) {
           </div>
 
           <textarea
-            value={notes}
-            onChange={(e) =>
-              setNotes(e.target.value)
-            }
             placeholder="Write your notes here..."
-            className="h-48 w-full resize-none rounded-2xl bg-[#09090B] p-4 text-sm text-gray-300 outline-none"
+            className="h-48 w-full resize-none rounded-2xl bg-[#09090B] p-4 text-sm text-gray-300 outline-none ring-1 ring-transparent transition focus:ring-purple-500/40"
           />
         </div>
 
-        <div className="rounded-3xl border border-purple-500/10 bg-[#111827] p-5">
-          <h3 className="mb-4 font-semibold text-white">
-            Selected document
-          </h3>
+        {/* SELECTED DOCUMENT */}
 
-          <p className="break-words text-sm text-gray-400">
-            {selectedDocument
-              ? selectedDocument.name
-              : "No document selected"}
-          </p>
+        <div className="rounded-3xl border border-purple-500/10 bg-[#111827] p-5">
+          <div className="mb-4 flex items-center gap-3">
+            <FileText
+              className="text-purple-400"
+              size={19}
+            />
+
+            <h3 className="font-semibold text-white">
+              Selected Document
+            </h3>
+          </div>
+
+          {selectedDocument ? (
+            <div className="rounded-2xl bg-[#09090B] p-4">
+              <p className="break-words text-sm font-medium text-white">
+                {selectedDocument.name}
+              </p>
+
+              <p className="mt-2 text-xs text-gray-500">
+                Ready for research and AI
+                analysis.
+              </p>
+            </div>
+          ) : (
+            <p className="text-sm text-gray-500">
+              No document selected.
+            </p>
+          )}
         </div>
       </div>
     </aside>
